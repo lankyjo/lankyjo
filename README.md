@@ -1,21 +1,21 @@
-# 💫 About Me:
-🔭 I’m currently working on building full-stack web applications (e-commerce, blogs, and event platforms) using Next.js, Payload CMS, Supabase, and MongoDB.<br><br>👯 I’m looking to collaborate on frontend-heavy projects where I can contribute with React, Tailwind CSS, and UI/UX implementation.<br><br>🤝 I’m looking for help with learning backend architecture, authentication systems, and advanced state management to strengthen my full-stack skills.<br><br>🌱 I’m currently learning TypeScript, authentication in Next.js App Router, and email campaign automation (Mautic, PowerMTA, Brevo).<br><br>💬 Ask me about Next.js, Tailwind CSS, Zustand state management, Payload CMS, and building interactive UI systems.<br><br>⚡ Fun fact: I started blogging in 2012, and now I’m merging my creativity with coding to build digital products and brands 🚀.
+<p align="center"><img src="assets/room.svg" width="100%"></p>
+<p align="center"><sub>The monitor shows my latest public commits. The shelf holds one book per language. Updated daily.</sub></p>
 
+<img src="assets/card.svg" width="100%">
 
-## 🌐 Socials:
-[![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/lankyjodev) [![X](https://img.shields.io/badge/X-black.svg?logo=X&logoColor=white)](https://x.com/thelankyjo) [![email](https://img.shields.io/badge/Email-D14836?logo=gmail&logoColor=white)](mailto:ikejijoshua69@gmail.com) 
+<p align="center"><a href="https://x.com/thelankyjo">X</a> · <a href="https://instagram.com/lankyjodev">Instagram</a> · <a href="mailto:ikejijoshua69@gmail.com">Email</a></p>
 
-# 💻 Tech Stack:
-![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E) ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white) ![Netlify](https://img.shields.io/badge/netlify-%23000000.svg?style=for-the-badge&logo=netlify&logoColor=#00C7B7) ![Vercel](https://img.shields.io/badge/vercel-%23000000.svg?style=for-the-badge&logo=vercel&logoColor=white) ![AWS](https://img.shields.io/badge/AWS-%23FF9900.svg?style=for-the-badge&logo=amazon-aws&logoColor=white) ![Next JS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB) ![Redux](https://img.shields.io/badge/redux-%23593d88.svg?style=for-the-badge&logo=redux&logoColor=white) ![React Hook Form](https://img.shields.io/badge/React%20Hook%20Form-%23EC5990.svg?style=for-the-badge&logo=reacthookform&logoColor=white) ![Mantine](https://img.shields.io/badge/Mantine-ffffff?style=for-the-badge&logo=Mantine&logoColor=339af0) ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white) ![Bootstrap](https://img.shields.io/badge/bootstrap-%238511FA.svg?style=for-the-badge&logo=bootstrap&logoColor=white) ![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=for-the-badge&logo=express&logoColor=%2361DAFB) ![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white) ![Firebase](https://img.shields.io/badge/firebase-a08021?style=for-the-badge&logo=firebase&logoColor=ffcd34) ![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=for-the-badge&logo=mongodb&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white) ![Canva](https://img.shields.io/badge/Canva-%2300C4CC.svg?style=for-the-badge&logo=Canva&logoColor=white) ![Framer](https://img.shields.io/badge/Framer-black?style=for-the-badge&logo=framer&logoColor=blue)
-# 📊 GitHub Stats:
-![](https://github-readme-stats.vercel.app/api?username=lankyjo&theme=react&hide_border=true&include_all_commits=false&count_private=true)<br/>
-![](https://nirzak-streak-stats.vercel.app/?user=lankyjo&theme=react&hide_border=true)<br/>
-![](https://github-readme-stats.vercel.app/api/top-langs/?username=lankyjo&theme=react&hide_border=true&include_all_commits=false&count_private=true&layout=compact)
+<img src="assets/langs.svg" width="100%">
 
-### ✍️ Random Dev Quote
-![](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=tokyonight)
+<img src="assets/h-projects.svg" width="100%">
 
----
-[![](https://visitcount.itsvg.in/api?id=lankyjo&icon=0&color=7)](https://visitcount.itsvg.in)
+<p align="center">
+<a href="https://github.com/lankyjo/stickman2explainer"><img src="assets/p1.svg" width="49%"></a>
+<a href="https://github.com/lankyjo/Tax-Informant"><img src="assets/p2.svg" width="49%"></a>
+<a href="https://github.com/lankyjo/proheadshot"><img src="assets/p3.svg" width="49%"></a>
+<a href="https://github.com/lankyjo/3d-demo-car"><img src="assets/p4.svg" width="49%"></a>
+</p>
 
-<!-- Proudly created with GPRM ( https://gprm.itsvg.in ) -->
+<img src="assets/h-activity.svg" width="100%">
+
+<img src="assets/streak.svg" width="100%">
