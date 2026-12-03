@@ -32,12 +32,13 @@ const q = `query($login:String!){user(login:$login){name login bio avatarUrl(siz
   repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){
     totalCount nodes{name description stargazerCount primaryLanguage{name color} languages(first:10){edges{size node{name color}}}}}
   contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}`;
-const { data } = await gh("/graphql", { query: q, variables: { login: LOGIN } });
+const [{ data }, search] = await Promise.all([
+  gh("/graphql", { query: q, variables: { login: LOGIN } }),
+  gh(`/search/commits?q=author:${LOGIN}+user:${LOGIN}+merge:false&sort=author-date&per_page=12`),
+]);
 const u = data.user;
 const repos: any[] = u.repositories.nodes;
-const commits: { repo: string; msg: string }[] = (
-  await gh(`/search/commits?q=author:${LOGIN}+user:${LOGIN}+merge:false&sort=author-date&per_page=12`)
-).items.map((c: any) => ({ repo: c.repository.name, msg: c.commit.message.split("\n")[0] }));
+const commits: { repo: string; msg: string }[] = search.items.map((c: any) => ({ repo: c.repository.name, msg: c.commit.message.split("\n")[0] }));
 // 24px avatar, shown at 96px with pixelated scaling: GitHub blocks external images inside SVG, so embed it.
 const avatar = Buffer.from(await (await fetch(u.avatarUrl)).arrayBuffer()).toString("base64");
 
