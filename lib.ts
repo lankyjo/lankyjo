@@ -30,3 +30,10 @@ export function streaks(days: Day[]): { current: number; longest: number } {
   for (let i = start; i >= 0 && days[i].contributionCount; i--) current++;
   return { current, longest };
 }
+
+// Pixel icon from row strings of 0/1.
+export function bitmap(rows: string[], x: number, y: number, u: number, fill: string): string {
+  let d = "";
+  rows.forEach((row, j) => [...row].forEach((c, i) => { if (c === "1") d += `M${x + i * u} ${y + j * u}h${u}v${u}h-${u}z`; }));
+  return `<path d="${d}" fill="${fill}"/>`;
+}

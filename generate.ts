@@ -1,12 +1,11 @@
 // Generates pixel-art README SVGs from live GitHub data.
 // Run: GITHUB_TOKEN=... node generate.ts [outDir]   (Node 23.6+ strips types)
-import { mkdirSync, writeFileSync } from "node:fs";
-import { px, pxw, streaks, type Day } from "./lib.ts";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { bitmap, px, pxw, streaks, type Day } from "./lib.ts";
 
 const LOGIN = process.env.LOGIN ?? "lankyjo";
 const TOKEN = process.env.GITHUB_TOKEN;
 const OUT = process.argv[2] ?? "assets";
-const FEATURED = ["stickman2explainer", "Tax-Informant", "proheadshot", "3d-demo-car"];
 if (!TOKEN) throw new Error("GITHUB_TOKEN is required");
 
 async function gh(path: string, body?: unknown): Promise<any> {
@@ -28,10 +27,10 @@ const svg = (w: number, h: number, body: string, css = "") =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges"><style>text{font-family:${MONO}}${css}</style>${body}</svg>`;
 
 // ---------- data ----------
-const q = `query($login:String!){user(login:$login){name login bio avatarUrl(size:24) followers{totalCount}
+const q = `query($login:String!){user(login:$login){name login bio avatarUrl(size:24) pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{name url description stargazerCount primaryLanguage{name color}}}}
   repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:PUSHED_AT,direction:DESC}){
     totalCount nodes{name description stargazerCount primaryLanguage{name color} languages(first:10){edges{size node{name color}}}}}
-  contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}`;
+  contributionsCollection{restrictedContributionsCount totalRepositoriesWithContributedCommits contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}`;
 const [{ data }, search] = await Promise.all([
   gh("/graphql", { query: q, variables: { login: LOGIN } }),
   gh(`/search/commits?q=author:${LOGIN}+user:${LOGIN}+merge:false&sort=author-date&per_page=12`),
@@ -51,7 +50,6 @@ for (const rp of repos)
   }
 const topLangs = [...langs].sort((a, b) => b[1].size - a[1].size).slice(0, 12);
 const langTotal = topLangs.reduce((s, [, l]) => s + l.size, 0);
-const stars = repos.reduce((s, rp) => s + rp.stargazerCount, 0);
 const days: Day[] = u.contributionsCollection.contributionCalendar.weeks.flatMap((w: any) => w.contributionDays);
 const total = u.contributionsCollection.contributionCalendar.totalContributions;
 const { current, longest } = streaks(days);
@@ -111,13 +109,13 @@ function room(): string {
   b.push(`<g class="tail">${r(119, 61, 5, 2, "#e08a3c")}${r(118, 59, 2, 3, "#e08a3c")}</g>`);
   b.push(`<g class="z">${px("Z", 140, 50, 0.7, "#c9d1d9")}</g>`);
   // dev on a chair, legs crossed, facing the monitor, sipping coffee
-  const skin = "#8d5524", hood = "#3178c6", hoodD = "#235a96", pants = "#2b2f3a", mug = "#e6e6e6";
+  const skin = "#8d5524", hood = "#141418", hoodD = "#2a2a33", pants = "#2b2f3a", mug = "#e6e6e6";
   b.push(`<g transform="translate(6 0)">`);
-  b.push(r(104, 47, 12, 2, "#2d2d38"), r(115, 35, 2, 13, "#2d2d38"), r(109, 49, 2, 5, "#2d2d38"), r(105, 54, 10, 1, "#2d2d38"),
+  b.push(r(104, 47, 12, 2, "#4b4b5c"), r(115, 35, 2, 13, "#4b4b5c"), r(109, 49, 2, 5, "#4b4b5c"), r(105, 54, 10, 1, "#4b4b5c"),
     r(105, 55, 1, 1, "#111"), r(114, 55, 1, 1, "#111"));
-  b.push(r(100, 45, 8, 3, pants), r(100, 48, 2, 7, pants), r(98, 55, 4, 1, "#111"));
+  b.push(r(100, 45, 8, 3, pants), r(100, 48, 2, 7, pants), r(98, 54, 4, 2, "#f0f0f0"));
   b.push(`<g class="foot">${r(99, 43, 9, 3, "#353a48")}${r(96, 44, 3, 5, "#353a48")}${r(94, 48, 3, 2, "#f0f0f0")}</g>`);
-  b.push(r(107, 36, 7, 11, hood), r(113, 34, 2, 5, hoodD));
+  b.push(r(107, 36, 7, 11, hood), r(112, 34, 3, 4, hoodD), r(108, 38, 1, 3, "#d0d0d0"), r(110, 38, 1, 3, "#d0d0d0"));
   b.push(r(106, 29, 7, 7, skin), r(106, 28, 7, 2, "#1a1a1a"), r(112, 28, 2, 5, "#1a1a1a"), r(107, 31, 1, 1, "#1a1a1a"), r(111, 32, 1, 1, "#6e4019"));
   b.push(r(108, 37, 3, 5, hoodD));
   b.push(`<g class="rest">${r(103, 41, 6, 2, hoodD)}${r(102, 40, 2, 2, skin)}${r(98, 38, 4, 4, mug)}${r(99, 38, 2, 1, "#6b3e1f")}`
@@ -138,25 +136,28 @@ function room(): string {
   return svg(900, 420, `<rect width="900" height="420" rx="12" fill="#241f36"/><g transform="scale(6)">${defs}${b.join("")}</g>`, css);
 }
 
+// AMOLED monotone: black surfaces and white text; color only for data (stats, graph, languages, identicons, avatar).
+const ACCENT = "#7d93ab"; // dusty steel blue
+
 // ---------- profile card ----------
 function card(): string {
-  const b: string[] = [r(0, 0, 900, 250, "#161b22", ' rx="10" stroke="#30363d"')];
-  b.push(r(28, 28, 104, 104, "#3fb950"), r(32, 32, 96, 96, "#0d1117"));
+  const b: string[] = [r(0, 0, 900, 250, "#000", ' rx="10" stroke="#262626"')];
+  b.push(r(28, 28, 104, 104, "#fff"), r(32, 32, 96, 96, "#0a0a0a"));
   b.push(`<image x="32" y="32" width="96" height="96" style="image-rendering:pixelated" href="data:image/png;base64,${avatar}"/>`);
-  b.push(px("> WHOAMI", 160, 30, 3, "#3fb950"), px(u.name ?? u.login, 160, 56, 5, "#e6edf3"));
-  b.push(`<text x="160" y="104" font-size="15" fill="#8b949e">TypeScript engineer · web apps, AI tools, agent skills, video</text>`);
-  b.push(`<text x="160" y="128" font-size="13" fill="#6e7681">@${esc(u.login)}</text>`);
-  const stats: [string, number][] = [["REPOS", u.repositories.totalCount], ["FOLLOWERS", u.followers.totalCount], ["STARS", stars], ["CONTRIBS/YR", total]];
+  b.push(px("> WHOAMI", 160, 30, 3, "#fff"), px(u.name ?? u.login, 160, 56, 5, "#fff"));
+  b.push(px("TYPESCRIPT ENGINEER", 160, 94, 3, "#d4d4d4"));
+  b.push(`<text x="160" y="128" font-size="13" fill="#737373">@${esc(u.login)}</text>`);
+  const stats: [string, number][] = [["CONTRIBS/YR", total], ["PRIVATE/YR", u.contributionsCollection.restrictedContributionsCount], ["ACTIVE REPOS/YR", u.contributionsCollection.totalRepositoriesWithContributedCommits], ["PUBLIC REPOS", u.repositories.totalCount]];
   stats.forEach(([k, v], i) => {
     const x = 28 + i * 214;
-    b.push(r(x, 152, 202, 74, "#0d1117", ' stroke="#30363d"'), px(String(v), x + 14, 166, 5, "#e6edf3"), px(k, x + 14, 202, 2, "#3fb950"));
+    b.push(r(x, 152, 202, 74, "#0a0a0a", ' stroke="#262626"'), px(String(v), x + 14, 166, 5, "#fff"), px(k, x + 14, 202, 2, ACCENT));
   });
   return svg(900, 250, b.join(""));
 }
 
 // ---------- language bar ----------
 function langbar(): string {
-  const b: string[] = [px("> LANGUAGES ON THE SHELF", 0, 4, 3, "#3fb950")];
+  const b: string[] = [px("> LANGUAGES ON THE SHELF", 0, 4, 3, "#fff")];
   let x = 0;
   topLangs.forEach(([, l], i) => {
     const w = Math.max(4, Math.round((l.size / langTotal) * 900));
@@ -165,64 +166,83 @@ function langbar(): string {
   });
   topLangs.slice(0, 8).forEach(([n, l], i) => {
     const lx = (i % 4) * 225, ly = 66 + Math.floor(i / 4) * 22;
-    b.push(r(lx, ly - 9, 10, 10, l.color), `<text x="${lx + 16}" y="${ly}" font-size="13" fill="#c9d1d9">${esc(n)} <tspan fill="#6e7681">${((l.size / langTotal) * 100).toFixed(1)}%</tspan></text>`);
+    b.push(r(lx, ly - 9, 10, 10, l.color), `<text x="${lx + 16}" y="${ly}" font-size="13" fill="#e5e5e5">${esc(n)} <tspan fill="#737373">${((l.size / langTotal) * 100).toFixed(1)}%</tspan></text>`);
   });
   return svg(900, 110, b.join(""), `.g{animation:g .5s both}@keyframes g{from{opacity:0}}`);
 }
 
 const header = (t: string) =>
-  svg(900, 30, px(`> ${t}`, 0, 6, 3, "#3fb950") + r(pxw(`> ${t}`, 3) + 8, 6, 9, 15, "#3fb950", ' class="c"'), `.c{animation:c 1s steps(1) infinite}@keyframes c{50%{opacity:0}}`);
+  svg(900, 30, px(`> ${t}`, 0, 6, 3, "#fff") + r(pxw(`> ${t}`, 3) + 8, 6, 9, 15, "#fff", ' class="c"'), `.c{animation:c 1s steps(1) infinite}@keyframes c{50%{opacity:0}}`);
 
 // ---------- project card with name-hash identicon ----------
 function project(rp: any): string {
   let h = 0;
   for (const c of rp.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const hue = h % 360, b: string[] = [r(0, 0, 440, 130, "#161b22", ' rx="10" stroke="#30363d"'), r(18, 18, 66, 66, "#0d1117")];
+  const hue = h % 360, b: string[] = [r(0, 0, 440, 130, "#000", ' rx="10" stroke="#262626"'), r(18, 18, 66, 66, "#0a0a0a")];
   for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++)
     if ((h >> (y * 3 + x)) & 1) for (const xx of x === 2 ? [2] : [x, 4 - x]) b.push(r(26 + xx * 10, 26 + y * 10, 10, 10, `hsl(${hue} 70% 60%)`));
-  b.push(`<text x="100" y="38" font-size="16" font-weight="bold" fill="#e6edf3">${esc(rp.name)}</text>`);
+  b.push(`<text x="100" y="38" font-size="16" font-weight="bold" fill="#fff">${esc(rp.name)}</text>`);
   const ls = [""];
   for (const w of (rp.description ?? "Work in progress.").split(" ")) {
     const next = `${ls.at(-1)} ${w}`.trim();
     if (next.length > 40) ls.push(w); else ls[ls.length - 1] = next;
   }
-  ls.slice(0, 3).forEach((l, i) => b.push(`<text x="100" y="${60 + i * 18}" font-size="12.5" fill="#8b949e">${esc(i === 2 && ls.length > 3 ? cut(l, 38) + "…" : l)}</text>`));
+  ls.slice(0, 3).forEach((l, i) => b.push(`<text x="100" y="${60 + i * 18}" font-size="12.5" fill="#a3a3a3">${esc(i === 2 && ls.length > 3 ? cut(l, 38) + "…" : l)}</text>`));
   const lang = rp.primaryLanguage;
-  if (lang) b.push(r(100, 108, 10, 10, lang.color ?? "#888"), `<text x="116" y="117" font-size="12" fill="#8b949e">${esc(lang.name)}</text>`);
-  if (rp.stargazerCount) b.push(px(`+${rp.stargazerCount}`, 400, 108, 2, "#e3b341"));
+  if (lang) b.push(r(100, 108, 10, 10, lang.color ?? "#888"), `<text x="116" y="117" font-size="12" fill="#a3a3a3">${esc(lang.name)}</text>`);
+  if (rp.stargazerCount) b.push(px(`+${rp.stargazerCount}`, 400, 108, 2, "#fff"));
   return svg(440, 130, b.join(""));
 }
 
 // ---------- contribution grid + streaks ----------
 function streak(): string {
   const weeks = 30, recent = days.slice(-weeks * 7), max = Math.max(1, ...recent.map((d) => d.contributionCount));
-  const col = ["#0d1117", "#0e4429", "#006d32", "#26a641", "#39d353"];
-  const b: string[] = [r(0, 0, 900, 170, "#161b22", ' rx="10" stroke="#30363d"')];
+  const col = ["#141414", "#1f2a36", "#34465a", "#4f6780", "#7d93ab"];
+  const b: string[] = [r(0, 0, 900, 170, "#000", ' rx="10" stroke="#262626"')];
   recent.forEach((d, i) => {
     const lvl = d.contributionCount ? Math.ceil((d.contributionCount / max) * 4) : 0, w = Math.floor(i / 7);
     b.push(r(24 + w * 16, 26 + (i % 7) * 16, 13, 13, col[lvl], ` class="d" style="animation-delay:${(w * 0.04).toFixed(2)}s"`));
   });
   ([["CURRENT STREAK", `${current} DAYS`], ["LONGEST STREAK", `${longest} DAYS`], ["THIS YEAR", String(total)]] as const).forEach(([k, v], i) =>
-    b.push(px(k, 560, 26 + i * 44, 2, "#6e7681"), px(v, 560, 40 + i * 44, 3, "#e6edf3")));
+    b.push(px(k, 560, 26 + i * 44, 2, ACCENT), px(v, 560, 40 + i * 44, 3, "#fff")));
   return svg(900, 170, b.join(""), `.d{animation:d .4s both}@keyframes d{from{opacity:0}}`);
 }
 
 write("room.svg", room());
+// ---------- pixel social buttons ----------
+const SOCIALS = [
+  { file: "s-x.svg", label: "X.COM", href: "https://x.com/thelankyjo", fill: "#fff",
+    icon: ["110000001", "011000010", "001100100", "000111000", "000011000", "000101100", "001000110", "010000011", "100000001"] },
+  { file: "s-ig.svg", label: "INSTAGRAM", href: "https://instagram.com/lankyjodev", fill: "#fff",
+    icon: ["011111110", "100000001", "100000101", "100111001", "101000101", "100111001", "100000001", "011111110"] },
+  { file: "s-mail.svg", label: "EMAIL", href: "mailto:ikejijoshua69@gmail.com", fill: "#fff",
+    icon: ["111111111", "110000011", "101000101", "100101001", "100010001", "100000001", "111111111"] },
+];
+function social(s: (typeof SOCIALS)[number]): string {
+  const w = 62 + pxw(s.label, 3), u = 3, top = (48 - s.icon.length * u) / 2;
+  return svg(w, 48, r(0.5, 0.5, w - 1, 47, "#000", ' rx="8" stroke="#262626"') + bitmap(s.icon, 16, top, u, s.fill) + px(s.label, 50, 17, 3, "#fff"));
+}
+
 write("card.svg", card());
+for (const so of SOCIALS) write(so.file, social(so));
 write("langs.svg", langbar());
 write("h-projects.svg", header("PROJECTS"));
 write("h-activity.svg", header("ACTIVITY"));
 write("streak.svg", streak());
-const featured = FEATURED.map((n) => repos.find((rp) => rp.name === n)).filter(Boolean);
+// Featured = pinned repos on the GitHub profile, so pinning there changes the README on the next run.
+const featured: any[] = u.pinnedItems.nodes;
+for (const f of readdirSync(OUT)) if (/^p\d+\.svg$/.test(f)) rmSync(`${OUT}/${f}`);
 featured.forEach((rp, i) => write(`p${i + 1}.svg`, project(rp)));
 
-const cards = featured.map((rp, i) => `<a href="https://github.com/${LOGIN}/${rp.name}"><img src="${OUT}/p${i + 1}.svg" width="49%"></a>`).join("\n");
+const cards = featured.map((rp, i) => `<a href="${rp.url}"><img src="${OUT}/p${i + 1}.svg" width="49%"></a>`).join("\n");
 writeFileSync("README.md", `<p align="center"><img src="${OUT}/room.svg" width="100%"></p>
 <p align="center"><sub>The monitor shows my latest public commits. The shelf holds one book per language. Updated daily.</sub></p>
 
 <img src="${OUT}/card.svg" width="100%">
 
-<p align="center"><a href="https://x.com/thelankyjo">X</a> · <a href="https://instagram.com/lankyjodev">Instagram</a> · <a href="mailto:ikejijoshua69@gmail.com">Email</a></p>
+<p align="center">
+${SOCIALS.map((so) => `<a href="${so.href}"><img src="${OUT}/${so.file}" height="48"></a>`).join("\n")}
+</p>
 
 <img src="${OUT}/langs.svg" width="100%">
 
