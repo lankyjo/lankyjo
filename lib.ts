@@ -15,7 +15,7 @@ export function px(s: string, x: number, y: number, u: number, fill: string): st
   let d = "";
   [...s.toUpperCase()].forEach((ch, i) => {
     const g = F[ch];
-    if (g) for (let k = 0; k < 15; k++) if (g[k] === "1") d += `M${x + (i * 4 + (k % 3)) * u} ${y + Math.floor(k / 3) * u}h${u}v${u}h-${u}z`;
+    if (g) d += cells(g.match(/.{3}/g)!, x + i * 4 * u, y, u);
   });
   return `<path d="${d}" fill="${fill}"/>`;
 }
@@ -32,8 +32,9 @@ export function streaks(days: Day[]): { current: number; longest: number } {
 }
 
 // Pixel icon from row strings of 0/1.
-export function bitmap(rows: string[], x: number, y: number, u: number, fill: string): string {
+function cells(rows: string[], x: number, y: number, u: number): string {
   let d = "";
   rows.forEach((row, j) => [...row].forEach((c, i) => { if (c === "1") d += `M${x + i * u} ${y + j * u}h${u}v${u}h-${u}z`; }));
-  return `<path d="${d}" fill="${fill}"/>`;
+  return d;
 }
+export const bitmap = (rows: string[], x: number, y: number, u: number, fill: string) => `<path d="${cells(rows, x, y, u)}" fill="${fill}"/>`;
